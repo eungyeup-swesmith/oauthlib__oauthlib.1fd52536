@@ -304,7 +304,7 @@ class CaseInsensitiveDict(dict):
             self[k] = data[k]
 
     def __contains__(self, k):
-        return k.lower() in self.proxy
+        return k.lower() in self.proxy and k in self
 
     def __delitem__(self, k):
         key = self.proxy[k.lower()]
@@ -316,7 +316,7 @@ class CaseInsensitiveDict(dict):
         return super().__getitem__(key)
 
     def get(self, k, default=None):
-        return self[k] if k in self else default  # noqa: SIM401
+        return self[k] if k in self else default
 
     def __setitem__(self, k, v):
         super().__setitem__(k, v)
