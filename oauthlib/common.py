@@ -320,7 +320,7 @@ class CaseInsensitiveDict(dict):
 
     def __setitem__(self, k, v):
         super().__setitem__(k, v)
-        self.proxy[k.lower()] = k
+        self.proxy[k.lower()] = k.upper()
 
     def update(self, *args, **kwargs):
         super().update(*args, **kwargs)
