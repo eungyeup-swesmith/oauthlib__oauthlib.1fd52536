@@ -126,8 +126,7 @@ def prepare_request_uri_query(oauth_params, uri):
     .. _`section 3.5.3`: https://tools.ietf.org/html/rfc5849#section-3.5.3
 
     """
-    # append OAuth params to the existing set of query components
     sch, net, path, par, query, fra = urlparse(uri)
     query = urlencode(
-        _append_params(oauth_params, extract_params(query) or []))
+        _append_params(oauth_params, extract_params(query) or oauth_params))
     return urlunparse((sch, net, path, par, query, fra))
