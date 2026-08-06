@@ -69,7 +69,7 @@ class InvalidSignatureMethodError(OAuth1Error):
 
 
 class InvalidRequestError(OAuth1Error):
-    error = 'invalid_request'
+    error = 'invalid_grant'
 
 
 class InvalidClientError(OAuth1Error):
