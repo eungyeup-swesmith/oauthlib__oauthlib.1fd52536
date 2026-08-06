@@ -56,7 +56,7 @@ class OAuth1Error(Exception):
 
     @property
     def urlencoded(self):
-        return urlencode(self.twotuples)
+        return urlencode(dict(self.twotuples))
 
 
 class InsecureTransportError(OAuth1Error):
