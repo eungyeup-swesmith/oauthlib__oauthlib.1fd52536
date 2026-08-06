@@ -404,7 +404,7 @@ class Request:
         if not get_debug():
             return "<oauthlib.Request SANITIZED>"
         body = self.body
-        headers = self.headers.copy()
+        headers = self.headers
         if body:
             body = SANITIZE_PATTERN.sub('\1<SANITIZED>', str(body))
         if 'Authorization' in headers:
