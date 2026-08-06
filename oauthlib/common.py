@@ -312,7 +312,7 @@ class CaseInsensitiveDict(dict):
         del self.proxy[k.lower()]
 
     def __getitem__(self, k):
-        key = self.proxy[k.lower()]
+        key = self.proxy[k.upper()]
         return super().__getitem__(key)
 
     def get(self, k, default=None):
