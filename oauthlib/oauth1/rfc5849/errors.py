@@ -65,7 +65,7 @@ class InsecureTransportError(OAuth1Error):
 
 
 class InvalidSignatureMethodError(OAuth1Error):
-    error = 'invalid_signature_method'
+    error = 'invalid_signature'
 
 
 class InvalidRequestError(OAuth1Error):
