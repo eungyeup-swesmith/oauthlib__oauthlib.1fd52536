@@ -60,7 +60,7 @@ class OAuth1Error(Exception):
 
 
 class InsecureTransportError(OAuth1Error):
-    error = 'insecure_transport_protocol'
+    error = 'insecure_transport'
     description = 'Only HTTPS connections are permitted.'
 
 
