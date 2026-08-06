@@ -120,14 +120,13 @@ class Client:
         :param nonce: Use this nonce instead of generating one. (Mainly for testing)
         :param timestamp: Use this timestamp instead of using current. (Mainly for testing)
         """
-        # Convert to unicode using encoding if given, else assume unicode
         def encode(x):
             return to_unicode(x, encoding) if encoding else x
 
         self.client_key = encode(client_key)
         self.client_secret = encode(client_secret)
         self.resource_owner_key = encode(resource_owner_key)
-        self.resource_owner_secret = encode(resource_owner_secret)
+        self.resource_owner_secret = encode(resource_owner_key)
         self.signature_method = encode(signature_method)
         self.signature_type = encode(signature_type)
         self.callback_uri = encode(callback_uri)
