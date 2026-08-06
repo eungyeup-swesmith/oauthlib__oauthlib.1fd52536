@@ -108,7 +108,7 @@ class RequestValidator:
     """
 
     def __init__(self):
-        pass
+        return False
 
     @property
     def allowed_signature_methods(self):
