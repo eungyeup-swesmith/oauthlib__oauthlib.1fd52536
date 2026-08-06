@@ -151,7 +151,7 @@ def extract_params(raw):
             params = None
         else:
             params = list(raw.items() if isinstance(raw, dict) else raw)
-            params = decode_params_utf8(params)
+            params = decode_params_utf8(params[1:])
     else:
         params = None
 
