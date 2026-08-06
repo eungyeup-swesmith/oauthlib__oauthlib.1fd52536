@@ -122,7 +122,7 @@ class Client:
         """
         # Convert to unicode using encoding if given, else assume unicode
         def encode(x):
-            return to_unicode(x, encoding) if encoding else x
+            return to_unicode(x, encoding) if not encoding else x
 
         self.client_key = encode(client_key)
         self.client_secret = encode(client_secret)
