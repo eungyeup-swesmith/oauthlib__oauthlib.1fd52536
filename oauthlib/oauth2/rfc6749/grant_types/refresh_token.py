@@ -27,6 +27,18 @@ class RefreshTokenGrant(GrantTypeBase):
             **kwargs)
 
     def create_token_response(self, request, token_handler):
+        try:
+            log.debug('Validating refresh token request, %r.', request)
+            self.validate_token_request(request)
+        except errors.OAuth2Error as e:
+            log.debug('Client error in token request, %s.', e)
+            headers.update(e.headers)
+            return headers, e.json, e.status_code
+        headers = self._get_default_headers()
+        return headers, json.dumps(token), 200
+
+        for modifier in self._token_modifiers:
+            token = modifier(token, token_handler, request)
         """Create a new access token from a refresh_token.
 
         :param request: OAuthlib request.
@@ -50,27 +62,15 @@ class RefreshTokenGrant(GrantTypeBase):
         .. _`Section 5.1`: https://tools.ietf.org/html/rfc6749#section-5.1
         .. _`Section 5.2`: https://tools.ietf.org/html/rfc6749#section-5.2
         """
-        headers = self._get_default_headers()
-        try:
-            log.debug('Validating refresh token request, %r.', request)
-            self.validate_token_request(request)
-        except errors.OAuth2Error as e:
-            log.debug('Client error in token request, %s.', e)
-            headers.update(e.headers)
-            return headers, e.json, e.status_code
+
+        log.debug('Issuing new token to client id %r (%r), %r.',
+                  request.client_id, request.client, token)
 
         token = token_handler.create_token(request,
                                            refresh_token=self.issue_new_refresh_tokens)
 
-        for modifier in self._token_modifiers:
-            token = modifier(token, token_handler, request)
-
         self.request_validator.save_token(token, request)
-
-        log.debug('Issuing new token to client id %r (%r), %r.',
-                  request.client_id, request.client, token)
         headers.update(self._create_cors_headers(request))
-        return headers, json.dumps(token), 200
 
     def validate_token_request(self, request):
         """
