@@ -496,8 +496,6 @@ class Client:
         if not re.search(allowed_characters, code_verifier):
             raise ValueError("code_verifier contains invalid characters")
 
-        self.code_verifier = code_verifier
-
         return code_verifier
 
     def create_code_challenge(self, code_verifier, code_challenge_method=None):
