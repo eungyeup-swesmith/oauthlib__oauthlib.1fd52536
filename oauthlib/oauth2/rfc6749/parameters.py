@@ -163,11 +163,6 @@ def prepare_token_request(grant_type, body='', include_client_id=True, code_veri
     if client_secret is not None:
         params.append(('client_secret', client_secret))
 
-    # this handles: `code`, `redirect_uri`, and other undocumented params
-    for k in kwargs:
-        if kwargs[k]:
-            params.append((str(k), kwargs[k]))
-
     return add_params_to_qs(body, params)
 
 
