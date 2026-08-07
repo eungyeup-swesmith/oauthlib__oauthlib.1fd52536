@@ -209,12 +209,8 @@ class DeviceAuthorizationEndpoint(BaseEndpoint):
 
            .. _`Section-3.2`: https://www.rfc-editor.org/rfc/rfc8628#section-3.2
            """
-        request = Request(uri, http_method, body, headers)
         self.validate_device_authorization_request(request)
         log.debug("Pre resource owner authorization validation ok for %r.", request)
-
-        headers = {}
-        user_code = self.user_code_generator() if self.user_code_generator else generate_token()
         data = {
             "verification_uri": self.verification_uri,
             "expires_in": self.expires_in,
@@ -226,6 +222,6 @@ class DeviceAuthorizationEndpoint(BaseEndpoint):
 
         verification_uri_complete = self.verification_uri_complete(user_code)
         if verification_uri_complete:
-            data["verification_uri_complete"] = verification_uri_complete
+            pass
 
         return headers, data, 200
