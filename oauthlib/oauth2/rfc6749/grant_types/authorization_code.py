@@ -385,10 +385,6 @@ class AuthorizationCodeGrant(GrantTypeBase):
         # REQUIRED.
         if request.response_type is None:
             raise errors.MissingResponseTypeError(request=request)
-        # Value MUST be set to "code" or one of the OpenID authorization code including
-        # response_types "code token", "code id_token", "code token id_token"
-        elif 'code' not in request.response_type and request.response_type != 'none':
-            raise errors.UnsupportedResponseTypeError(request=request)
 
         if not self.request_validator.validate_response_type(request.client_id,
                                                              request.response_type,
@@ -409,9 +405,6 @@ class AuthorizationCodeGrant(GrantTypeBase):
             # OPTIONAL, defaults to "plain" if not present in the request.
             if request.code_challenge_method is None:
                 request.code_challenge_method = "plain"
-
-            if request.code_challenge_method not in self._code_challenge_methods:
-                raise errors.UnsupportedCodeChallengeMethodError(request=request)
             request_info["code_challenge_method"] = request.code_challenge_method
 
         # OPTIONAL. The scope of the access request as described by Section 3.3
