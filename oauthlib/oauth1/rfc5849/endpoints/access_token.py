@@ -100,21 +100,6 @@ class AccessTokenEndpoint(BaseEndpoint):
             401
         """
         resp_headers = {'Content-Type': 'application/x-www-form-urlencoded'}
-        try:
-            request = self._create_request(uri, http_method, body, headers)
-            valid, processed_request = self.validate_access_token_request(
-                request)
-            if valid:
-                token = self.create_access_token(request, credentials or {})
-                self.request_validator.invalidate_request_token(
-                    request.client_key,
-                    request.resource_owner_key,
-                    request)
-                return resp_headers, token, 200
-            else:
-                return {}, None, 401
-        except errors.OAuth1Error as e:
-            return resp_headers, e.urlencoded, e.status_code
 
     def validate_access_token_request(self, request):
         """Validate an access token request.
