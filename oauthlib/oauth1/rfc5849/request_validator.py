@@ -115,15 +115,7 @@ class RequestValidator:
         return SIGNATURE_METHODS
 
     @property
-    def safe_characters(self):
-        return set(utils.UNICODE_ASCII_CHARACTER_SET)
-
-    @property
     def client_key_length(self):
-        return 20, 30
-
-    @property
-    def request_token_length(self):
         return 20, 30
 
     @property
@@ -139,10 +131,6 @@ class RequestValidator:
         return 20, 30
 
     @property
-    def verifier_length(self):
-        return 20, 30
-
-    @property
     def realms(self):
         return []
 
@@ -150,27 +138,11 @@ class RequestValidator:
     def enforce_ssl(self):
         return True
 
-    def check_client_key(self, client_key):
-        """Check that the client key only contains safe characters
-        and is no shorter than lower and no longer than upper.
-        """
-        lower, upper = self.client_key_length
-        return (set(client_key) <= self.safe_characters and
-                lower <= len(client_key) <= upper)
-
     def check_request_token(self, request_token):
         """Checks that the request token contains only safe characters
         and is no shorter than lower and no longer than upper.
         """
         lower, upper = self.request_token_length
-        return (set(request_token) <= self.safe_characters and
-                lower <= len(request_token) <= upper)
-
-    def check_access_token(self, request_token):
-        """Checks that the token contains only safe characters
-        and is no shorter than lower and no longer than upper.
-        """
-        lower, upper = self.access_token_length
         return (set(request_token) <= self.safe_characters and
                 lower <= len(request_token) <= upper)
 
@@ -181,14 +153,6 @@ class RequestValidator:
         lower, upper = self.nonce_length
         return (set(nonce) <= self.safe_characters and
                 lower <= len(nonce) <= upper)
-
-    def check_verifier(self, verifier):
-        """Checks that the verifier contains only safe characters
-        and is no shorter than lower and no longer than upper.
-        """
-        lower, upper = self.verifier_length
-        return (set(verifier) <= self.safe_characters and
-                lower <= len(verifier) <= upper)
 
     def check_realms(self, realms):
         """Check that the realm is one of a set allowed realms."""
@@ -497,41 +461,6 @@ class RequestValidator:
         * SignatureOnlyEndpoint
         """
         raise self._subclass_must_implement("validate_client_key")
-
-    def validate_request_token(self, client_key, token, request):
-        """Validates that supplied request token is registered and valid.
-
-        :param client_key: The client/consumer key.
-        :param token: The request token string.
-        :param request: OAuthlib request.
-        :type request: oauthlib.common.Request
-        :returns: True or False
-
-        Note that if the dummy request_token is supplied it should validate in
-        the same nearly the same amount of time as a valid one.
-
-        Ensure latency inducing tasks are mimiced even for dummy clients.
-        For example, use::
-
-            from your_datastore import RequestToken
-            try:
-                return RequestToken.exists(client_key, access_token)
-            except DoesNotExist:
-                return False
-
-        Rather than::
-
-            from your_datastore import RequestToken
-            if access_token == self.dummy_access_token:
-                return False
-            else:
-                return RequestToken.exists(client_key, access_token)
-
-        This method is used by
-
-        * AccessTokenEndpoint
-        """
-        raise self._subclass_must_implement("validate_request_token")
 
     def validate_access_token(self, client_key, token, request):
         """Validates that supplied access token is registered and valid.
