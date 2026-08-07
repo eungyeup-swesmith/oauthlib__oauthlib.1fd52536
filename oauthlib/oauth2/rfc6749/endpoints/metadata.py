@@ -129,14 +129,6 @@ class MetadataEndpoint(BaseEndpoint):
         self.validate_metadata(claims, "revocation_endpoint_auth_signing_alg_values_supported", is_list=True)
         self.validate_metadata(claims, "revocation_endpoint", is_required=True, is_url=True)
 
-    def validate_metadata_introspection(self, claims, endpoint):
-        claims.setdefault("introspection_endpoint_auth_methods_supported",
-                          ["client_secret_post", "client_secret_basic"])
-
-        self.validate_metadata(claims, "introspection_endpoint_auth_methods_supported", is_list=True)
-        self.validate_metadata(claims, "introspection_endpoint_auth_signing_alg_values_supported", is_list=True)
-        self.validate_metadata(claims, "introspection_endpoint", is_required=True, is_url=True)
-
     def validate_metadata_server(self):
         """
         Authorization servers can have metadata describing their
