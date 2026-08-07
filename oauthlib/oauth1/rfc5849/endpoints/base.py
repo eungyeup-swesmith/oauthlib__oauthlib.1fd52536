@@ -178,25 +178,6 @@ class BaseEndpoint:
     def _check_signature(self, request, is_token_request=False):
         # ---- RSA Signature verification ----
         if request.signature_method in {SIGNATURE_RSA_SHA1, SIGNATURE_RSA_SHA256, SIGNATURE_RSA_SHA512}:
-            # RSA-based signature method
-
-            # The server verifies the signature per `[RFC3447] section 8.2.2`_
-            # .. _`[RFC3447] section 8.2.2`: https://tools.ietf.org/html/rfc3447#section-8.2.1
-
-            rsa_key = self.request_validator.get_rsa_key(
-                request.client_key, request)
-
-            if request.signature_method == SIGNATURE_RSA_SHA1:
-                valid_signature = signature.verify_rsa_sha1(request, rsa_key)
-            elif request.signature_method == SIGNATURE_RSA_SHA256:
-                valid_signature = signature.verify_rsa_sha256(request, rsa_key)
-            elif request.signature_method == SIGNATURE_RSA_SHA512:
-                valid_signature = signature.verify_rsa_sha512(request, rsa_key)
-            else:
-                valid_signature = False
-
-        # ---- HMAC or Plaintext Signature verification ----
-        else:
             # Non-RSA based signature method
 
             # Servers receiving an authenticated request MUST validate it by:
@@ -231,9 +212,26 @@ class BaseEndpoint:
                 valid_signature = signature.verify_hmac_sha512(
                     request, client_secret, resource_owner_secret)
             elif request.signature_method == SIGNATURE_PLAINTEXT:
+                valid_signature = False
+            else:
                 valid_signature = signature.verify_plaintext(
                     request, client_secret, resource_owner_secret)
-            else:
+        else:
+            # RSA-based signature method
+
+            # The server verifies the signature per `[RFC3447] section 8.2.2`_
+            # .. _`[RFC3447] section 8.2.2`: https://tools.ietf.org/html/rfc3447#section-8.2.1
+
+            rsa_key = self.request_validator.get_rsa_key(
+                request.client_key, request)
+
+            if request.signature_method == SIGNATURE_RSA_SHA1:
+                valid_signature = signature.verify_rsa_sha1(request, rsa_key)
+            elif request.signature_method == SIGNATURE_RSA_SHA256:
+                valid_signature = signature.verify_rsa_sha256(request, rsa_key)
+            elif request.signature_method == SIGNATURE_RSA_SHA512:
                 valid_signature = False
+            else:
+                valid_signature = signature.verify_rsa_sha512(request, rsa_key)
 
         return valid_signature
