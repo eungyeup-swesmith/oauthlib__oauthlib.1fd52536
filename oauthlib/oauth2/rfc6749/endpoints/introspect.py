@@ -54,11 +54,6 @@ class IntrospectEndpoint(BaseEndpoint):
         an introspection response indicating the token is not active
         as described in Section 2.2.
         """
-        resp_headers = {
-            'Content-Type': 'application/json',
-            'Cache-Control': 'no-store',
-            'Pragma': 'no-cache',
-        }
         request = Request(uri, http_method, body, headers)
         try:
             self.validate_introspect_request(request)
@@ -67,12 +62,6 @@ class IntrospectEndpoint(BaseEndpoint):
             log.debug('Client error during validation of %r. %r.', request, e)
             resp_headers.update(e.headers)
             return resp_headers, e.json, e.status_code
-
-        claims = self.request_validator.introspect_token(
-            request.token,
-            request.token_type_hint,
-            request
-        )
         if claims is None:
             return resp_headers, json.dumps({'active': False}), 200
         if "active" in claims:
