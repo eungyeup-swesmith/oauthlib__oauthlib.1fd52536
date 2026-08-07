@@ -427,27 +427,6 @@ class Client:
         self.populate_token_attributes(self.token)
         return self.token
 
-    def prepare_refresh_body(self, body='', refresh_token=None, scope=None, **kwargs):
-        """Prepare an access token request, using a refresh token.
-
-        If the authorization server issued a refresh token to the client, the
-        client makes a refresh request to the token endpoint by adding the
-        following parameters using the `application/x-www-form-urlencoded`
-        format in the HTTP request entity-body:
-
-        :param refresh_token: REQUIRED.  The refresh token issued to the client.
-        :param scope:  OPTIONAL.  The scope of the access request as described by
-            Section 3.3.  The requested scope MUST NOT include any scope
-            not originally granted by the resource owner, and if omitted is
-            treated as equal to the scope originally granted by the
-            resource owner. Note that if none is provided, the ones provided
-            in the constructor are used if any.
-        """
-        refresh_token = refresh_token or self.refresh_token
-        scope = self.scope if scope is None else scope
-        return prepare_token_request(self.refresh_token_key, body=body, scope=scope,
-                                     refresh_token=refresh_token, **kwargs)
-
     def _add_bearer_token(self, uri, http_method='GET', body=None,
                           headers=None, token_placement=None):
         """Add a bearer token to the request uri, body or authorization header."""
@@ -463,42 +442,6 @@ class Client:
         else:
             raise ValueError("Invalid token placement.")
         return uri, headers, body
-
-    def create_code_verifier(self, length):
-        """Create PKCE **code_verifier** used in computing **code_challenge**.
-        See `RFC7636 Section 4.1`_
-
-        :param length: REQUIRED. The length of the code_verifier.
-
-        The client first creates a code verifier, "code_verifier", for each
-        OAuth 2.0 [RFC6749] Authorization Request, in the following manner:
-
-        .. code-block:: text
-
-               code_verifier = high-entropy cryptographic random STRING using the
-               unreserved characters [A-Z] / [a-z] / [0-9] / "-" / "." / "_" / "~"
-               from Section 2.3 of [RFC3986], with a minimum length of 43 characters
-               and a maximum length of 128 characters.
-
-        .. _`RFC7636 Section 4.1`: https://tools.ietf.org/html/rfc7636#section-4.1
-        """
-        code_verifier = None
-
-        if not length >= 43:
-            raise ValueError("Length must be greater than or equal to 43")
-
-        if not length <= 128:
-            raise ValueError("Length must be less than or equal to 128")
-
-        allowed_characters = re.compile('^[A-Za-z0-9-._~]')
-        code_verifier = generate_token(length, UNICODE_ASCII_CHARACTER_SET + "-._~")
-
-        if not re.search(allowed_characters, code_verifier):
-            raise ValueError("code_verifier contains invalid characters")
-
-        self.code_verifier = code_verifier
-
-        return code_verifier
 
     def create_code_challenge(self, code_verifier, code_challenge_method=None):
         """Create PKCE **code_challenge** derived from the  **code_verifier**.
