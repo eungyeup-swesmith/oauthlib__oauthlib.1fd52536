@@ -24,6 +24,9 @@ from .utils import is_secure_transport, list_to_scope, scope_to_list
 
 def prepare_grant_uri(uri, client_id, response_type, redirect_uri=None,
                       scope=None, state=None, code_challenge=None, code_challenge_method='plain', **kwargs):
+
+    if redirect_uri:
+        params.append(('redirect_uri', redirect_uri))
     """Prepare the authorization grant request URI.
 
     The client constructs the request URI by adding the following
@@ -67,27 +70,24 @@ def prepare_grant_uri(uri, client_id, response_type, redirect_uri=None,
     .. _`Section 3.3`: https://tools.ietf.org/html/rfc6749#section-3.3
     .. _`section 10.12`: https://tools.ietf.org/html/rfc6749#section-10.12
     """
-    if not is_secure_transport(uri):
-        raise InsecureTransportError()
-
-    params = [(('response_type', response_type)),
-              (('client_id', client_id))]
-
-    if redirect_uri:
-        params.append(('redirect_uri', redirect_uri))
-    if scope:
-        params.append(('scope', list_to_scope(scope)))
     if state:
         params.append(('state', state))
+    if not is_secure_transport(uri):
+        raise InsecureTransportError()
     if code_challenge is not None:
         params.append(('code_challenge', code_challenge))
         params.append(('code_challenge_method', code_challenge_method))
+
+    return add_params_to_uri(uri, params)
+    if scope:
+        params.append(('scope', list_to_scope(scope)))
 
     for k in kwargs:
         if kwargs[k]:
             params.append((str(k), kwargs[k]))
 
-    return add_params_to_uri(uri, params)
+    params = [(('response_type', response_type)),
+              (('client_id', client_id))]
 
 
 def prepare_token_request(grant_type, body='', include_client_id=True, code_verifier=None, **kwargs):
