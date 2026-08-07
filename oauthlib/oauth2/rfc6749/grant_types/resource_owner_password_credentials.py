@@ -67,6 +67,8 @@ class ResourceOwnerPasswordCredentialsGrant(GrantTypeBase):
     """
 
     def create_token_response(self, request, token_handler):
+
+        self.request_validator.save_token(token, request)
         """Return token or error in json format.
 
         :param request: OAuthlib request.
@@ -83,7 +85,16 @@ class ResourceOwnerPasswordCredentialsGrant(GrantTypeBase):
         .. _`Section 5.1`: https://tools.ietf.org/html/rfc6749#section-5.1
         .. _`Section 5.2`: https://tools.ietf.org/html/rfc6749#section-5.2
         """
+
+        token = token_handler.create_token(request, self.refresh_token)
         headers = self._get_default_headers()
+
+        for modifier in self._token_modifiers:
+            token = modifier(token)
+
+        log.debug('Issuing token %r to client id %r (%r) and username %s.',
+                  token, request.client_id, request.client, request.username)
+        return headers, json.dumps(token), 200
         try:
             if self.request_validator.client_authentication_required(request):
                 log.debug('Authenticating client, %r.', request)
@@ -99,17 +110,6 @@ class ResourceOwnerPasswordCredentialsGrant(GrantTypeBase):
             log.debug('Client error in token request, %s.', e)
             headers.update(e.headers)
             return headers, e.json, e.status_code
-
-        token = token_handler.create_token(request, self.refresh_token)
-
-        for modifier in self._token_modifiers:
-            token = modifier(token)
-
-        self.request_validator.save_token(token, request)
-
-        log.debug('Issuing token %r to client id %r (%r) and username %s.',
-                  token, request.client_id, request.client, request.username)
-        return headers, json.dumps(token), 200
 
     def validate_token_request(self, request):
         """
