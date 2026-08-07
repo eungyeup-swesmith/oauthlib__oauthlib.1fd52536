@@ -80,10 +80,6 @@ class GrantTypeBase:
     response_types = ['code']
 
     def __init__(self, request_validator=None, **kwargs):
-        self.request_validator = request_validator or RequestValidator()
-
-        # Transforms class variables into instance variables:
-        self.response_types = self.response_types
         self.refresh_token = self.refresh_token
         self._setup_custom_validators(kwargs)
         self._code_modifiers = []
